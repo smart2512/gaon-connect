@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaon Connect | गांव की सेवाएं एक जगह</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f8f4;color:#193126}
+header{background:#14532d;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+nav a{color:white;text-decoration:none;margin:0 10px;font-size:14px}
+.hero{text-align:center;padding:55px 18px;background:linear-gradient(135deg,#14532d,#27834c);color:white}
+.hero h1{font-size:34px;margin-bottom:12px}
+.hero p{font-size:17px;margin-bottom:22px}
+.search{background:white;max-width:650px;margin:auto;padding:10px;border-radius:12px;display:flex;gap:8px}
+.search input{flex:1;min-width:0;padding:12px;border:0;outline:none;font-size:15px}
+button{background:#e4a82c;color:#172b1d;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer}
+section{padding:35px 6%}
+h2{text-align:center;margin-bottom:24px;font-size:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.card{background:white;padding:22px 12px;text-align:center;border-radius:13px;box-shadow:0 2px 10px #0000000d;border:1px solid #e7eee7}
+.card .emoji{font-size:34px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{font-size:13px;color:#66756b}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.action{background:#e7f3e9;padding:24px;border-radius:13px;text-align:center}
+.action h3{margin-bottom:10px}
+.action p{margin-bottom:15px;font-size:14px}
+.action button{background:#176536;color:white}
+footer{text-align:center;padding:24px;background:#123d25;color:white;font-size:14px}
+@media(max-width:600px){header{justify-content:center;text-align:center}nav{width:100%}.hero h1{font-size:27px}.search{flex-wrap:wrap}.search input{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🌾 Gaon Connect</div>
+<nav>
+<a href="#home">होम</a>
+<a href="#services">सेवाएँ</a>
+<a href="#machines">मशीन किराया</a>
+<a href="#register">रजिस्ट्रेशन</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>कामगार और मशीन — अब एक ही जगह</h1>
+<p>धमतरी जिले में काम और सेवाएँ आसानी से खोजें</p>
+<div class="search">
+<input id="searchInput" placeholder="कामगार या मशीन खोजें...">
+<button onclick="searchItems()">खोजें</button>
+</div>
+</div>
+
+<section id="services">
+<h2>👷 कामगार और सेवाएँ</h2>
+<div class="grid">
+<div class="card"><div class="emoji">🧱</div><h3>राजमिस्त्री</h3><p>मकान निर्माण</p></div>
+<div class="card"><div class="emoji">👷</div><h3>मजदूर</h3><p>निर्माण कार्य</p></div>
+<div class="card"><div class="emoji">⚡</div><h3>इलेक्ट्रिशियन</h3><p>बिजली का काम</p></div>
+<div class="card"><div class="emoji">🚿</div><h3>प्लंबर</h3><p>पानी और पाइप</p></div>
+<div class="card"><div class="emoji">🎨</div><h3>पेंटर</h3><p>रंगाई-पुताई</p></div>
+<div class="card"><div class="emoji">🔧</div><h3>वेल्डर</h3><p>लोहे का काम</p></div>
+</div>
+</section>
+
+<section id="machines">
+<h2>🚜 मशीन और उपकरण किराया</h2>
+<div class="grid">
+<div class="card"><div class="emoji">🚜</div><h3>ट्रैक्टर</h3><p>खेती और ढुलाई</p></div>
+<div class="card"><div class="emoji">🏗️</div><h3>JCB</h3><p>खुदाई का काम</p></div>
+<div class="card"><div class="emoji">🔄</div><h3>रोटावेटर</h3><p>खेत की जुताई</p></div>
+<div class="card"><div class="emoji">🏭</div><h3>कंक्रीट मिक्सर</h3><p>छत की ढलाई</p></div>
+<div class="card"><div class="emoji">💧</div><h3>पानी टैंकर</h3><p>पानी की व्यवस्था</p></div>
+<div class="card"><div class="emoji">🚚</div><h3>ट्रॉली / पिकअप</h3><p>सामान की ढुलाई</p></div>
+</div>
+</section>
+
+<section id="register">
+<h2>Gaon Connect से जुड़ें</h2>
+<div class="actions">
+<div class="action">
+<h3>मुझे काम करवाना है</h3>
+<p>अपने गांव में कामगार या मशीन खोजें।</p>
+<button onclick="alert('बुकिंग सुविधा जल्द शुरू होगी।')">काम खोजें</button>
+</div>
+<div class="action">
+<h3>मुझे काम चाहिए</h3>
+<p>कामगार के रूप में अपनी सेवा जोड़ें।</p>
+<button onclick="alert('रजिस्ट्रेशन सुविधा जल्द शुरू होगी।')">रजिस्ट्रेशन करें</button>
+</div>
+<div class="action">
+<h3>मेरी मशीन किराये पर है</h3>
+<p>अपनी मशीन की जानकारी जोड़ें।</p>
+<button onclick="alert('मशीन रजिस्ट्रेशन जल्द शुरू होगा।')">मशीन जोड़ें</button>
+</div>
+</div>
+</section>
+
+<footer>
+<p>🌾 Gaon Connect — गांव की तरक्की, सबकी तरक्की</p>
+<p>शुरुआत: धमतरी जिला, छत्तीसगढ़</p>
+</footer>
+
+<script>
+function searchItems(){
+let q=document.getElementById('searchInput').value.trim().toLowerCase();
+if(!q){alert('कृपया कुछ खोजें।');return;}
+let cards=[...document.querySelectorAll('.card')];
+let found=0;
+cards.forEach(card=>{
+let match=card.innerText.toLowerCase().includes(q);
+card.style.display=match?'block':'none';
+if(match)found++;
+});
+if(!found)alert('इस नाम से कोई विकल्प नहीं मिला।');
+}
+</script>
+</body>
+</html>
