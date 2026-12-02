@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaon Connect | Admin Panel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f7f3;color:#193126}
+header{background:#14532d;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h2{font-size:23px}
+button{border:0;padding:11px 17px;border-radius:7px;background:#176536;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.logout{background:#b42318}
+.container{max-width:1100px;margin:30px auto;padding:0 16px}
+.login{background:white;max-width:430px;margin:50px auto;padding:25px;border-radius:13px;box-shadow:0 3px 15px #0001}
+h2,h3{margin-bottom:16px}
+label{display:block;margin:13px 0 6px;font-weight:bold;font-size:14px}
+input{width:100%;padding:12px;border:1px solid #ccd8ce;border-radius:7px;font-size:15px}
+.login button{width:100%;margin-top:18px}
+.message{margin-top:13px;padding:12px;border-radius:7px;font-size:14px;display:none;white-space:pre-wrap}
+.error{display:block;background:#ffebe8;color:#a12616}
+.success{display:block;background:#e4f5e8;color:#14532d}
+.dashboard{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin:20px 0}
+.stat{background:white;padding:19px;border-radius:10px;text-align:center;box-shadow:0 2px 8px #0000000b}
+.stat strong{font-size:27px;color:#176536;display:block;margin-top:7px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:25px 0}
+.tabs button{background:#dce9df;color:#14532d}
+.tabs button.active{background:#14532d;color:white}
+.record{background:white;padding:18px;border-radius:11px;margin:13px 0;border:1px solid #e2eae3;box-shadow:0 2px 8px #00000008}
+.record h3{color:#14532d;margin-bottom:10px}
+.record p{font-size:14px;margin:7px 0;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.reject{background:#b42318}
+.pending{color:#a66b00;font-weight:bold}
+.approved{color:#16803c;font-weight:bold}
+.rejected{color:#b42318;font-weight:bold}
+.empty{background:white;padding:25px;text-align:center;border-radius:10px;color:#66756b}
+#topMessage{margin-bottom:15px}
+@media(max-width:500px){header{justify-content:center;text-align:center}.container{margin-top:18px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌾 Gaon Connect Admin</h2>
+<div>
+<span id="adminEmail"></span>
+<button class="logout" id="logoutBtn" hidden onclick="logout()">Logout</button>
+</div>
+</header>
+
+<div class="container">
+
+<div class="login" id="loginBox">
+<h2>🔐 Admin Login</h2>
+<p>केवल अधिकृत Admin ही लॉगिन कर सकते हैं।</p>
+<form id="loginForm">
+<label>Email</label>
+<input type="email" id="email" required placeholder="Admin Email">
+<label>Password</label>
+<input type="password" id="password" required placeholder="Admin Password">
+<button type="submit" id="loginBtn">Login करें</button>
+</form>
+<div class="message" id="loginMessage"></div>
+</div>
+
+<div class="dashboard" id="dashboard">
+<h2>Admin Dashboard</h2>
+<div class="message" id="topMessage"></div>
+
+<div class="stats">
+<div class="stat">कामगार<strong id="workerCount">0</strong></div>
+<div class="stat">मशीन<strong id="machineCount">0</strong></div>
+<div class="stat">बुकिंग<strong id="bookingCount">0</strong></div>
+<div class="stat">कुल Pending<strong id="pendingCount">0</strong></div>
+</div>
+
+<div class="tabs">
+<button class="active" onclick="showTab('workers',this)">👷 कामगार</button>
+<button onclick="showTab('machines',this)">🚜 मशीन</button>
+<button onclick="showTab('bookings',this)">📅 बुकिंग</button>
+</div>
+
+<div id="records">
+<p class="empty">जानकारी लोड हो रही है...</p>
+</div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://dqkzvpuxbampwjtxbvrw.supabase.co";
+const SUPABASE_KEY="sb_publishable_YoSoWhlgmEoVpkCXTbGAyg_NkTMOQ_E";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentTab="workers";
+let currentUser=null;
+let records={workers:[],machines:[],bookings:[]};
+
+function message(id,text,type){
+ const el=document.getElementById(id);
+ el.textContent=text;
+ el.className="message "+type;
+}
+
+function addLine(parent,label,value){
+ const p=document.createElement("p");
+ const b=document.createElement("b");
+ b.textContent=label+": ";
+ p.appendChild(b);
+ p.appendChild(document.createTextNode(value??"-"));
+ parent.appendChild(p);
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;
+ btn.textContent="Login हो रहा है...";
+ try{
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
+
+  currentUser=data.user;
+
+  const {data:admin,error:adminError}=await db
+   .from("admin_users")
+   .select("user_id")
+   .eq("user_id",currentUser.id);
+
+  if(adminError) throw adminError;
+
+  if(!admin || admin.length===0){
+   await db.auth.signOut();
+   currentUser=null;
+   throw new Error("इस Email को Admin की अनुमति नहीं मिली है।");
+  }
+
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("dashboard").style.display="block";
+  document.getElementById("logoutBtn").hidden=false;
+  document.getElementById("adminEmail").textContent=currentUser.email;
+  await loadAll();
+ }catch(err){
+  message("loginMessage",err.message||"Login में समस्या आई।","error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Login करें";
+ }
+});
+
+async function loadAll(){
+ document.getElementById("records").innerHTML="";
+ try{
+  const results=await Promise.all([
+   db.from("workers").select("*").order("created_at",{ascending:false}),
+   db.from("machines").select("*").order("created_at",{ascending:false}),
+   db.from("bookings").select("*").order("created_at",{ascending:false})
+  ]);
+
+  for(const r of results){
+   if(r.error) throw r.error;
+  }
+
+  records.workers=results[0].data||[];
+  records.machines=results[1].data||[];
+  records.bookings=results[2].data||[];
+
+  document.getElementById("workerCount").textContent=records.workers.length;
+  document.getElementById("machineCount").textContent=records.machines.length;
+  document.getElementById("bookingCount").textContent=records.bookings.length;
+
+  const pending=Object.values(records).flat().filter(x=>x.status==="pending").length;
+  document.getElementById("pendingCount").textContent=pending;
+
+  renderRecords();
+ }catch(err){
+  message("topMessage","डेटा लोड नहीं हुआ: "+err.message,"error");
+ }
+}
+
+function showTab(tab,button){
+ currentTab=tab;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderRecords();
+}
+
+function renderRecords(){
+ const box=document.getElementById("records");
+ box.innerHTML="";
+ const list=records[currentTab]||[];
+
+ if(!list.length){
+  box.innerHTML='<div class="empty">अभी कोई रिकॉर्ड नहीं है।</div>';
+  return;
+ }
+
+ list.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="record";
+
+  const title=document.createElement("h3");
+  title.textContent=currentTab==="workers"
+   ?"👷 "+(item.name||"कामगार")
+   :currentTab==="machines"
+   ?"🚜 "+(item.machine_type||"मशीन")
+   :"📅 "+(item.customer_name||"बुकिंग");
+  card.appendChild(title);
+
+  if(currentTab==="workers"){
+   addLine(card,"नाम",item.name);
+   addLine(card,"मोबाइल",item.mobile);
+   addLine(card,"गांव",item.village);
+   addLine(card,"काम",item.category);
+   addLine(card,"अनुभव",item.experience);
+   addLine(card,"जानकारी",item.description);
+  }
+
+  if(currentTab==="machines"){
+   addLine(card,"मालिक",item.owner_name);
+   addLine(card,"मोबाइल",item.mobile);
+   addLine(card,"मशीन",item.machine_type);
+   addLine(card,"गांव",item.village);
+   addLine(card,"किराया",item.rental_price);
+   addLine(card,"उपलब्धता",item.availability);
+   addLine(card,"जानकारी",item.description);
+  }
+
+  if(currentTab==="bookings"){
+   addLine(card,"ग्राहक",item.customer_name);
+   addLine(card,"मोबाइल",item.mobile);
+   addLine(card,"सेवा",item.service_type);
+   addLine(card,"गांव",item.village);
+   addLine(card,"तारीख",item.booking_date);
+   addLine(card,"काम की जानकारी",item.message);
+  }
+
+  const status=document.createElement("p");
+  status.className=item.status||"pending";
+  status.textContent="स्थिति: "+(item.status||"pending");
+  card.appendChild(status);
+
+  if(item.created_at){
+   addLine(card,"रजिस्ट्रेशन तारीख",new Date(item.created_at).toLocaleString("hi-IN"));
+  }
+
+  if(item.status==="pending"){
+   const actions=document.createElement("div");
+   actions.className="actions";
+
+   const approve=document.createElement("button");
+   approve.textContent=currentTab==="bookings"?"बुकिंग स्वीकार करें":"Approve करें";
+   approve.onclick=()=>updateStatus(currentTab,item.id,"approved",approve);
+
+   const reject=document.createElement("button");
+   reject.className="reject";
+   reject.textContent="Reject करें";
+   reject.onclick=()=>updateStatus(currentTab,item.id,"rejected",reject);
+
+   actions.append(approve,reject);
+   card.appendChild(actions);
+  }
+
+  box.appendChild(card);
+ });
+}
+
+async function updateStatus(table,id,status,button){
+ if(!confirm("क्या आप इस रिकॉर्ड की स्थिति "+status+" करना चाहते हैं?"))return;
+
+ button.disabled=true;
+ try{
+  const {error}=await db.from(table).update({status}).eq("id",id);
+  if(error)throw error;
+
+  message("topMessage","रिकॉर्ड की स्थिति सफलतापूर्वक अपडेट हो गई।","success");
+  await loadAll();
+ }catch(err){
+  message("topMessage","अपडेट में समस्या: "+err.message,"error");
+  button.disabled=false;
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ records={workers:[],machines:[],bookings:[]};
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("loginBox").style.display="block";
+ document.getElementById("logoutBtn").hidden=true;
+ document.getElementById("adminEmail").textContent="";
+ document.getElementById("loginForm").reset();
+}
+
+</script>
+</body>
+</html>
