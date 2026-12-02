@@ -11,29 +11,52 @@ body{font-family:Arial,sans-serif;background:#f5f8f4;color:#193126}
 header{background:#14532d;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-size:25px;font-weight:bold}
 nav a{color:white;text-decoration:none;margin:0 10px;font-size:14px}
-.hero{text-align:center;padding:55px 18px;background:linear-gradient(135deg,#14532d,#27834c);color:white}
+.hero{text-align:center;padding:48px 18px;background:linear-gradient(135deg,#14532d,#27834c);color:white}
 .hero h1{font-size:34px;margin-bottom:12px}
 .hero p{font-size:17px;margin-bottom:22px}
 .search{background:white;max-width:650px;margin:auto;padding:10px;border-radius:12px;display:flex;gap:8px}
 .search input{flex:1;min-width:0;padding:12px;border:0;outline:none;font-size:15px}
 button{background:#e4a82c;color:#172b1d;border:0;padding:12px 20px;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 section{padding:35px 6%}
 h2{text-align:center;margin-bottom:24px;font-size:25px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
 .card{background:white;padding:22px 12px;text-align:center;border-radius:13px;box-shadow:0 2px 10px #0000000d;border:1px solid #e7eee7}
 .card .emoji{font-size:34px;margin-bottom:10px}
 .card h3{font-size:16px;margin-bottom:6px}
-.card p{font-size:13px;color:#66756b}
+.card p{font-size:13px;color:#66756b;margin-top:5px}
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
 .action{background:#e7f3e9;padding:24px;border-radius:13px;text-align:center}
 .action h3{margin-bottom:10px}
 .action p{margin-bottom:15px;font-size:14px}
 .action button{background:#176536;color:white}
+.form-box{background:white;max-width:650px;margin:20px auto;padding:24px;border-radius:14px;box-shadow:0 2px 12px #0000000d}
+.form-box h3{margin-bottom:18px;color:#14532d}
+.form-box label{display:block;font-size:14px;font-weight:bold;margin:12px 0 6px}
+.form-box input,.form-box select,.form-box textarea{width:100%;padding:12px;border:1px solid #ccd8ce;border-radius:8px;font-size:15px;background:white}
+.form-box textarea{min-height:85px;resize:vertical}
+.form-box button{margin-top:16px;background:#176536;color:white;width:100%}
+.status{padding:12px;margin-top:12px;border-radius:8px;font-size:14px;display:none;white-space:pre-wrap}
+.status.ok{display:block;background:#e4f5e8;color:#14532d}
+.status.err{display:block;background:#fff0ed;color:#a12616}
+.small-note{text-align:center;color:#66756b;font-size:13px;margin-top:12px}
+.listing{background:white;padding:17px;border-radius:12px;border:1px solid #e7eee7}
+.listing h3{color:#14532d;margin-bottom:8px}
+.listing p{font-size:14px;margin:5px 0;color:#53645a}
+.empty{text-align:center;color:#66756b;padding:18px;grid-column:1/-1}
 footer{text-align:center;padding:24px;background:#123d25;color:white;font-size:14px}
-@media(max-width:600px){header{justify-content:center;text-align:center}nav{width:100%}.hero h1{font-size:27px}.search{flex-wrap:wrap}.search input{width:100%}}
+@media(max-width:600px){
+header{justify-content:center;text-align:center}
+nav{width:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+nav a{margin:0}
+.hero h1{font-size:27px}
+.search{flex-wrap:wrap}
+.search input{width:100%}
+}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">🌾 Gaon Connect</div>
 <nav>
@@ -48,14 +71,14 @@ footer{text-align:center;padding:24px;background:#123d25;color:white;font-size:1
 <h1>कामगार और मशीन — अब एक ही जगह</h1>
 <p>धमतरी जिले में काम और सेवाएँ आसानी से खोजें</p>
 <div class="search">
-<input id="searchInput" placeholder="कामगार या मशीन खोजें...">
+<input id="searchInput" placeholder="कामगार, मशीन या गांव खोजें...">
 <button onclick="searchItems()">खोजें</button>
 </div>
 </div>
 
 <section id="services">
 <h2>👷 कामगार और सेवाएँ</h2>
-<div class="grid">
+<div class="grid" id="workerList">
 <div class="card"><div class="emoji">🧱</div><h3>राजमिस्त्री</h3><p>मकान निर्माण</p></div>
 <div class="card"><div class="emoji">👷</div><h3>मजदूर</h3><p>निर्माण कार्य</p></div>
 <div class="card"><div class="emoji">⚡</div><h3>इलेक्ट्रिशियन</h3><p>बिजली का काम</p></div>
@@ -67,7 +90,7 @@ footer{text-align:center;padding:24px;background:#123d25;color:white;font-size:1
 
 <section id="machines">
 <h2>🚜 मशीन और उपकरण किराया</h2>
-<div class="grid">
+<div class="grid" id="machineList">
 <div class="card"><div class="emoji">🚜</div><h3>ट्रैक्टर</h3><p>खेती और ढुलाई</p></div>
 <div class="card"><div class="emoji">🏗️</div><h3>JCB</h3><p>खुदाई का काम</p></div>
 <div class="card"><div class="emoji">🔄</div><h3>रोटावेटर</h3><p>खेत की जुताई</p></div>
@@ -82,40 +105,248 @@ footer{text-align:center;padding:24px;background:#123d25;color:white;font-size:1
 <div class="actions">
 <div class="action">
 <h3>मुझे काम करवाना है</h3>
-<p>अपने गांव में कामगार या मशीन खोजें।</p>
-<button onclick="alert('बुकिंग सुविधा जल्द शुरू होगी।')">काम खोजें</button>
+<p>कामगार या मशीन के लिए बुकिंग अनुरोध भेजें।</p>
+<button onclick="showForm('bookingForm')">बुकिंग करें</button>
 </div>
 <div class="action">
 <h3>मुझे काम चाहिए</h3>
 <p>कामगार के रूप में अपनी सेवा जोड़ें।</p>
-<button onclick="alert('रजिस्ट्रेशन सुविधा जल्द शुरू होगी।')">रजिस्ट्रेशन करें</button>
+<button onclick="showForm('workerForm')">रजिस्ट्रेशन करें</button>
 </div>
 <div class="action">
 <h3>मेरी मशीन किराये पर है</h3>
 <p>अपनी मशीन की जानकारी जोड़ें।</p>
-<button onclick="alert('मशीन रजिस्ट्रेशन जल्द शुरू होगा।')">मशीन जोड़ें</button>
+<button onclick="showForm('machineForm')">मशीन जोड़ें</button>
 </div>
+</div>
+
+<div class="form-box" id="workerForm" hidden>
+<h3>👷 कामगार रजिस्ट्रेशन</h3>
+<form id="workerSubmit">
+<label>पूरा नाम *</label>
+<input name="name" required maxlength="100" placeholder="अपना नाम लिखें">
+<label>मोबाइल नंबर *</label>
+<input name="mobile" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<label>गांव का नाम *</label>
+<input name="village" required maxlength="100" placeholder="अपना गांव">
+<label>काम की श्रेणी *</label>
+<select name="category" required>
+<option value="">काम चुनें</option>
+<option>राजमिस्त्री</option><option>मजदूर</option>
+<option>इलेक्ट्रिशियन</option><option>प्लंबर</option>
+<option>पेंटर</option><option>वेल्डर</option>
+<option>बढ़ई</option><option>ठेकेदार</option><option>अन्य</option>
+</select>
+<label>अनुभव</label>
+<input name="experience" maxlength="100" placeholder="जैसे 5 साल">
+<label>काम की जानकारी</label>
+<textarea name="description" maxlength="1000" placeholder="अपने काम के बारे में बताएं"></textarea>
+<button type="submit">रजिस्ट्रेशन भेजें</button>
+<div class="status" id="workerMessage"></div>
+</form>
+</div>
+
+<div class="form-box" id="machineForm" hidden>
+<h3>🚜 मशीन रजिस्ट्रेशन</h3>
+<form id="machineSubmit">
+<label>मालिक का नाम *</label>
+<input name="owner_name" required maxlength="100">
+<label>मोबाइल नंबर *</label>
+<input name="mobile" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<label>मशीन का प्रकार *</label>
+<select name="machine_type" required>
+<option value="">मशीन चुनें</option>
+<option>ट्रैक्टर</option><option>JCB</option>
+<option>रोटावेटर</option><option>कंक्रीट मिक्सर</option>
+<option>पानी टैंकर</option><option>हार्वेस्टर</option>
+<option>शटरिंग प्लेट</option><option>ट्रॉली / पिकअप</option><option>अन्य</option>
+</select>
+<label>गांव का नाम *</label>
+<input name="village" required maxlength="100">
+<label>किराया / कीमत *</label>
+<input name="rental_price" required maxlength="100" placeholder="जैसे ₹800 प्रति घंटा">
+<label>उपलब्धता *</label>
+<select name="availability" required>
+<option value="">चुनें</option>
+<option>उपलब्ध</option><option>पहले से बुक</option><option>बाद में उपलब्ध</option>
+</select>
+<label>मशीन की जानकारी</label>
+<textarea name="description" maxlength="1000" placeholder="मशीन और किराये की शर्तें"></textarea>
+<button type="submit">मशीन रजिस्ट्रेशन भेजें</button>
+<div class="status" id="machineMessage"></div>
+</form>
+</div>
+
+<div class="form-box" id="bookingForm" hidden>
+<h3>📅 बुकिंग अनुरोध</h3>
+<form id="bookingSubmit">
+<label>आपका नाम *</label>
+<input name="customer_name" required maxlength="100">
+<label>मोबाइल नंबर *</label>
+<input name="mobile" required type="tel" pattern="[0-9]{10}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<label>किसकी जरूरत है? *</label>
+<select name="service_type" required>
+<option value="">चुनें</option>
+<option>राजमिस्त्री</option><option>मजदूर</option>
+<option>इलेक्ट्रिशियन</option><option>प्लंबर</option>
+<option>पेंटर</option><option>ट्रैक्टर</option>
+<option>JCB</option><option>रोटावेटर</option>
+<option>कंक्रीट मिक्सर</option><option>पानी टैंकर</option>
+<option>हार्वेस्टर</option><option>अन्य</option>
+</select>
+<label>गांव का नाम *</label>
+<input name="village" required maxlength="100">
+<label>काम की तारीख *</label>
+<input name="booking_date" type="date" required id="bookingDate">
+<label>काम की जानकारी</label>
+<textarea name="message" maxlength="1000" placeholder="कितने समय के लिए और किस काम हेतु चाहिए?"></textarea>
+<button type="submit">बुकिंग अनुरोध भेजें</button>
+<div class="status" id="bookingMessage"></div>
+</form>
+<p class="small-note">यह केवल बुकिंग अनुरोध है। सेवा प्रदाता की सहमति के बाद ही बुकिंग पक्की होगी। भुगतान सीधे सेवा प्रदाता को होगा।</p>
 </div>
 </section>
 
 <footer>
 <p>🌾 Gaon Connect — गांव की तरक्की, सबकी तरक्की</p>
 <p>शुरुआत: धमतरी जिला, छत्तीसगढ़</p>
+<p id="connectionStatus">डेटाबेस से जुड़ रहे हैं...</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function searchItems(){
-let q=document.getElementById('searchInput').value.trim().toLowerCase();
-if(!q){alert('कृपया कुछ खोजें।');return;}
-let cards=[...document.querySelectorAll('.card')];
-let found=0;
-cards.forEach(card=>{
-let match=card.innerText.toLowerCase().includes(q);
-card.style.display=match?'block':'none';
-if(match)found++;
-});
-if(!found)alert('इस नाम से कोई विकल्प नहीं मिला।');
+const SUPABASE_URL = "https://dqkzvpuxbampwjtxbvrw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YoSoWhlgmEoVpkCXTbGAyg_NkTMOQ_E";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function showForm(id){
+  ["workerForm","machineForm","bookingForm"].forEach(x=>{
+    document.getElementById(x).hidden = x !== id;
+  });
+  document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+function showMessage(id,message,success){
+  const el=document.getElementById(id);
+  el.textContent=message;
+  el.className="status "+(success?"ok":"err");
+}
+
+function formData(form){
+  return Object.fromEntries(new FormData(form).entries());
+}
+
+async function submitForm(formId,table,messageId){
+  const form=document.getElementById(formId);
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  button.textContent="भेजा जा रहा है...";
+  try{
+    const data=formData(form);
+    data.status="pending";
+    const {error}=await db.from(table).insert(data);
+    if(error) throw error;
+    showMessage(messageId,"आपकी जानकारी सफलतापूर्वक भेज दी गई है। जांच के बाद इसे स्वीकृत किया जाएगा।",true);
+    form.reset();
+  }catch(error){
+    console.error(error);
+    showMessage(messageId,"जानकारी सेव नहीं हो पाई। कृपया इंटरनेट और डेटाबेस की अनुमति जांचें। विवरण: "+(error.message||"अज्ञात समस्या"),false);
+  }finally{
+    button.disabled=false;
+    button.textContent=({
+      workerSubmit:"रजिस्ट्रेशन भेजें",
+      machineSubmit:"मशीन रजिस्ट्रेशन भेजें",
+      bookingSubmit:"बुकिंग अनुरोध भेजें"
+    })[formId];
+  }
+}
+
+document.getElementById("workerSubmit").addEventListener("submit",e=>{
+  e.preventDefault();
+  submitForm("workerSubmit","workers","workerMessage");
+});
+document.getElementById("machineSubmit").addEventListener("submit",e=>{
+  e.preventDefault();
+  submitForm("machineSubmit","machines","machineMessage");
+});
+document.getElementById("bookingSubmit").addEventListener("submit",e=>{
+  e.preventDefault();
+  submitForm("bookingSubmit","bookings","bookingMessage");
+});
+
+async function loadListings(){
+  try{
+    const [workers,machines]=await Promise.all([
+      db.from("public_workers").select("id,name,village,category,experience,description"),
+      db.from("public_machines").select("id,owner_name,machine_type,village,rental_price,availability,description")
+    ]);
+    if(workers.error) throw workers.error;
+    if(machines.error) throw machines.error;
+
+    const workerList=document.getElementById("workerList");
+    const machineList=document.getElementById("machineList");
+
+    workers.data.forEach(w=>{
+      const div=document.createElement("div");
+      div.className="listing";
+      div.innerHTML="<h3>👷 "+safe(w.category)+"</h3>";
+      addText(div,"नाम: "+w.name);
+      addText(div,"गांव: "+w.village);
+      if(w.experience) addText(div,"अनुभव: "+w.experience);
+      if(w.description) addText(div,w.description);
+      workerList.appendChild(div);
+    });
+
+    machines.data.forEach(m=>{
+      const div=document.createElement("div");
+      div.className="listing";
+      div.innerHTML="<h3>🚜 "+safe(m.machine_type)+"</h3>";
+      addText(div,"मालिक: "+m.owner_name);
+      addText(div,"गांव: "+m.village);
+      addText(div,"किराया: "+m.rental_price);
+      addText(div,"उपलब्धता: "+m.availability);
+      if(m.description) addText(div,m.description);
+      machineList.appendChild(div);
+    });
+  }catch(error){
+    console.error("Listing load error:",error);
+  }
+}
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+function addText(parent,value){
+  const p=document.createElement("p");
+  p.textContent=value;
+  parent.appendChild(p);
+}
+
+function searchItems(){
+  const q=document.getElementById("searchInput").value.trim().toLowerCase();
+  if(!q){alert("कृपया कुछ खोजें।");return;}
+  const cards=[...document.querySelectorAll(".card,.listing")];
+  let found=0;
+  cards.forEach(card=>{
+    const match=card.innerText.toLowerCase().includes(q);
+    card.style.display=match?"block":"none";
+    if(match) found++;
+  });
+  if(!found) alert("इस नाम से कोई विकल्प नहीं मिला।");
+}
+
+const dateInput=document.getElementById("bookingDate");
+dateInput.min=new Date().toLocaleDateString("en-CA");
+
+document.getElementById("connectionStatus").textContent="Supabase से जुड़ने की कोशिश जारी है...";
+db.from("public_workers").select("id").limit(1).then(({error})=>{
+  document.getElementById("connectionStatus").textContent=
+    error?"डेटाबेस से कनेक्शन जांचें":"✓ Supabase से कनेक्शन सफल";
+});
+loadListings();
 </script>
 </body>
 </html>
