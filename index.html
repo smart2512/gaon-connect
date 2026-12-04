@@ -327,15 +327,28 @@ function addText(parent,value){
 
 function searchItems(){
   const q=document.getElementById("searchInput").value.trim().toLowerCase();
-  if(!q){alert("कृपया कुछ खोजें।");return;}
-  const cards=[...document.querySelectorAll(".card,.listing")];
+  const cards=[...document.querySelectorAll("#workerList .card, #machineList .card")];
+
+  // खाली खोज पर सभी कार्ड फिर से दिखाएं
+  if(!q){
+    cards.forEach(card=>card.style.display="");
+    return;
+  }
+
+  // एक से अधिक शब्द लिखने पर भी सभी शब्द कार्ड में मिलने चाहिए
+  const terms=q.split(/\\s+/).filter(Boolean);
   let found=0;
+
   cards.forEach(card=>{
-    const match=card.innerText.toLowerCase().includes(q);
-    card.style.display=match?"block":"none";
+    const text=card.innerText.toLowerCase();
+    const match=terms.every(term=>text.includes(term));
+    card.style.display=match?"":"none";
     if(match) found++;
   });
-  if(!found) alert("इस नाम से कोई विकल्प नहीं मिला।");
+
+  if(!found){
+    alert("इस गांव, काम या मशीन से जुड़ी कोई स्वीकृत जानकारी अभी उपलब्ध नहीं है।");
+  }
 }
 
 const dateInput=document.getElementById("bookingDate");
